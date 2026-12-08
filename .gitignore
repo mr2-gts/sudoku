@@ -10,3 +10,5 @@ inputs/
 *.png
 *.jpg
 *.jpeg
+# Web版のアイコンは配信するので登録する（tools/make_icons.py で作成）
+!docs/icon-*.png
