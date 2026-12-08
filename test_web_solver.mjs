@@ -378,3 +378,9 @@ test("マニフェストが Chrome のインストール条件を満たし、ind
   }
   assert.ok(sizes.has("192x192") && sizes.has("512x512"), "192px と 512px のアイコン（purpose: any）がない");
 });
+
+// ページを開いただけで Chrome がインストールを勧める通知を出さないよう、app.js で beforeinstallprompt を取り消している
+test("app.js がインストールを勧める Chrome の自動通知を止めている", () => {
+  const app = readFileSync(new URL("docs/app.js", import.meta.url), "utf8");
+  assert.match(app, /addEventListener\("beforeinstallprompt", \(event\) => event\.preventDefault\(\)\)/);
+});
