@@ -357,3 +357,24 @@ test("docs/ が読み込むファイルの版が、そのファイルの中身�
   }
   assert.ok(count >= 10); // 読み込みの書き方が変わって見つけられなくなっていないか
 });
+
+// Chrome はマニフェストが次を満たさないと「このアプリはインストールできません」となり、ホーム画面にアプリとして追加できない:
+// name か short_name、start_url、display（fullscreen / standalone / minimal-ui / window-controls-overlay）、192px と 512px のアイコン
+test("マニフェストが Chrome のインストール条件を満たし、index.html から読み込まれている", () => {
+  const docs = new URL("docs/", import.meta.url);
+  const html = readFileSync(new URL("index.html", docs), "utf8");
+  const href = html.match(/<link rel="manifest" href="([^"]+)">/)?.[1];
+  assert.ok(href, "index.html に <link rel=\"manifest\"> がない");
+  const manifest = JSON.parse(readFileSync(new URL(href, docs), "utf8"));
+  assert.equal(manifest.name, "ナンプレカメラ解答");
+  assert.ok(manifest.start_url);
+  assert.ok(["fullscreen", "standalone", "minimal-ui", "window-controls-overlay"].includes(manifest.display));
+  const sizes = new Set();
+  for (const icon of manifest.icons) {
+    const png = readFileSync(new URL(icon.src, docs));
+    // PNG の幅と高さは IHDR（16〜23 バイト目）にある。宣言した大きさと実際の画像の大きさが違うと Chrome は使わない
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, icon.sizes, `${icon.src} の大きさが宣言と違う`);
+    if ((icon.purpose ?? "any").split(" ").includes("any")) sizes.add(icon.sizes);
+  }
+  assert.ok(sizes.has("192x192") && sizes.has("512x512"), "192px と 512px のアイコン（purpose: any）がない");
+});

@@ -11,6 +11,12 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>ナンプレ カメラ解答</title>
+  <!-- ホーム画面に追加してアプリとして開けるようにする。Chrome はマニフェストと 192px・512px のアイコンがないと
+       インストールさせない（名前・アイコンは manifest.webmanifest、アイコンは tools/make_icons.py で作る）。
+       iPhone の Safari はホーム画面のアイコンに apple-touch-icon を使う。 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#1565c0">
   <!-- ページの処理が動かなかったときに案内を出す（理由は load-check.js を参照）。
        モジュールを読み込めなかったときにも動くよう、モジュールでない通常のスクリプトにしている。 -->
   <script src="load-check.js?v=562e10fa"></script>
