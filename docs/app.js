@@ -12,6 +12,12 @@ const MAX_SIDE = 1200; // 大きな写真はこの大きさまで縮小してか
 // 5票中3票（0.6）でも、合成画像では3割以上が誤読だったため、4票未満を不確かとする（Python 版と同じ）。
 const UNSURE = 0.8;
 
+// ページを開いただけで Chrome がインストールを勧める通知（Android では画面の上から出る）を出さないようにする。
+// インストールできる条件を満たすと Chrome はこのイベントを送り、preventDefault() を呼ぶと自動の通知を出さない。
+// メニューの「ホーム画面に追加」からは、これまでどおりインストールできる。
+// Chrome がこのイベントを送るのはページの読み込みが終わってからなので、モジュールのここで受け取っても間に合う。
+window.addEventListener("beforeinstallprompt", (event) => event.preventDefault());
+
 const $ = (id) => document.getElementById(id);
 const state = {
   puzzle: new Array(81).fill(0), // 問題（0=空き）
